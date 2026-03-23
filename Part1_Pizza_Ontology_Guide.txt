@@ -1,0 +1,368 @@
+═══════════════════════════════════════════════════════════════════════════════
+                    PART 1 - PIZZA ONTOLOGY GUIDE
+                    (Training Exercise - Not Submitted)
+═══════════════════════════════════════════════════════════════════════════════
+
+This document provides step-by-step instructions for completing Part 1 of the
+lab - the Pizza Ontology training exercise using Protégé.
+
+NOTE: Part 1 is for learning OWL concepts only. It is NOT submitted with the
+      assignment. However, completing it helps understand the concepts needed
+      for Part 2 (Family Ontology).
+
+═══════════════════════════════════════════════════════════════════════════════
+GETTING STARTED
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Extract the pizzas_owl.zip file
+2. Open the extracted OWL file in Protégé
+3. Follow the steps below
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 1: CREATE BASIC CLASSES
+═══════════════════════════════════════════════════════════════════════════════
+
+Create the following class hierarchy:
+
+owl:Thing
+└── DomainConcept
+    ├── Pizza
+    ├── PizzaTopping
+    └── PizzaBase
+
+Instructions:
+1. Click "Classes" tab
+2. Select owl:Thing
+3. Click "Add subclass" button (⊕)
+4. Name it "DomainConcept"
+5. Repeat for Pizza, PizzaTopping, PizzaBase under DomainConcept
+
+Make Pizza, PizzaTopping, and PizzaBase DISJOINT:
+1. Select "Pizza" class
+2. In "Description" window, find "Disjoint With" section
+3. Click ⊕ next to "Disjoint With"
+4. Select "PizzaTopping"
+5. Repeat to add "PizzaBase"
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 2: CREATE TOPPING HIERARCHY
+═══════════════════════════════════════════════════════════════════════════════
+
+Under PizzaTopping, create:
+
+PizzaTopping
+├── CheeseTopping
+│   ├── MozzarellaTopping
+│   └── ParmesanTopping
+├── VegetableTopping
+│   ├── TomatoTopping
+│   └── MushroomTopping
+└── MeatTopping
+
+Make CheeseTopping, VegetableTopping, MeatTopping MUTUALLY DISJOINT:
+1. Select all three classes (Ctrl+Click)
+2. Right-click → "Make classes disjoint"
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 3: CREATE OBJECT PROPERTIES
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Click "Object Properties" tab
+2. Click ⊕ to add new property
+
+Create:
+- hasTopping
+  - Domain: Pizza
+  - Range: PizzaTopping
+
+- hasBase
+  - Domain: Pizza
+  - Range: PizzaBase
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 4: ADD RESTRICTIONS TO PIZZA CLASS
+═══════════════════════════════════════════════════════════════════════════════
+
+Add NECESSARY conditions to Pizza:
+
+1. Select "Pizza" class
+2. In "Description" window → "SubClass Of" section
+3. Click ⊕ next to "SubClass Of"
+4. Choose "Class expression editor"
+5. Enter: hasBase some PizzaBase
+6. Click OK
+
+Repeat to add: hasTopping some PizzaTopping
+
+This means: Every pizza MUST have at least one base and one topping.
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 5: CREATE MARGHERITA PIZZA (DEFINED CLASS)
+═══════════════════════════════════════════════════════════════════════════════
+
+Create MargheritaPizza as a subclass of Pizza:
+
+1. Add "MargheritaPizza" as subclass of Pizza
+
+2. Add NECESSARY conditions:
+   - hasTopping some TomatoTopping
+   - hasTopping some MozzarellaTopping
+
+3. Add CLOSURE (SUFFICIENT condition):
+   - hasTopping only (TomatoTopping or MozzarellaTopping)
+
+This means:
+- Margherita MUST have tomato and mozzarella (necessary)
+- Margherita can ONLY have tomato or mozzarella (sufficient - closure)
+
+To make it a DEFINED class:
+1. Select MargheritaPizza
+2. In "Description" → Click "Equivalent To" section ⊕
+3. Build expression:
+   Pizza
+   and (hasTopping some TomatoTopping)
+   and (hasTopping some MozzarellaTopping)
+   and (hasTopping only (TomatoTopping or MozzarellaTopping))
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 6: CREATE MORE PIZZA TYPES
+═══════════════════════════════════════════════════════════════════════════════
+
+Create additional pizzas following the same pattern:
+
+QuattroFormaggi:
+- Equivalent To:
+  Pizza
+  and (hasTopping some MozzarellaTopping)
+  and (hasTopping some ParmesanTopping)
+  and (hasTopping only CheeseTopping)
+
+VegetarianPizza:
+- Equivalent To:
+  Pizza
+  and (hasTopping only VegetableTopping)
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 7: CREATE INDIVIDUALS AND TEST
+═══════════════════════════════════════════════════════════════════════════════
+
+Create some pizza instances:
+
+1. Click "Individuals" tab
+2. Click ⊕ to add individual
+3. Name it "MyPizza1"
+4. Type: Pizza
+
+Add properties:
+- MyPizza1 hasTopping MozzarellaTopping
+- MyPizza1 hasTopping TomatoTopping
+- MyPizza1 hasBase ThinCrustBase
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 8: RUN PELLET REASONER
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Reasoner menu → Select "Pellet"
+2. Click "Start reasoner"
+3. Wait for reasoning to complete
+
+Observe:
+- Inferred class hierarchy (some classes may move)
+- Individuals automatically classified
+- MyPizza1 might be classified as MargheritaPizza if it matches!
+
+═══════════════════════════════════════════════════════════════════════════════
+STEP 9: TEST INCONSISTENCIES
+═══════════════════════════════════════════════════════════════════════════════
+
+Create an inconsistent individual:
+
+1. Create "BadPizza"
+2. Type: Pizza AND PizzaTopping (violates disjointness)
+3. Run reasoner
+4. See red error icon → inconsistent!
+
+This demonstrates why disjoint classes are important.
+
+═══════════════════════════════════════════════════════════════════════════════
+KEY CONCEPTS LEARNED
+═══════════════════════════════════════════════════════════════════════════════
+
+1. CLASS HIERARCHY
+   - SubClass relationships
+   - Multiple inheritance
+
+2. DISJOINT CLASSES
+   - Prevents individuals from belonging to multiple classes
+   - Detects inconsistencies
+
+3. OBJECT PROPERTIES
+   - Relationships between individuals
+   - Domain and Range constraints
+
+4. RESTRICTIONS
+   - someValuesFrom (∃): At least one
+   - allValuesFrom (∀): Only
+   - Existential vs Universal quantification
+
+5. NECESSARY CONDITIONS
+   - SubClass Of
+   - "Every Pizza must have..."
+   - Top-down reasoning
+
+6. SUFFICIENT CONDITIONS
+   - Equivalent To
+   - "Definition of what makes something a..."
+   - Bottom-up reasoning (automatic classification)
+
+7. CLOSURE
+   - "only" restriction
+   - Closed World for specific properties
+   - Enables precise classification
+
+8. REASONING
+   - Automatic classification
+   - Consistency checking
+   - Subsumption hierarchy
+   - Instance checking
+
+═══════════════════════════════════════════════════════════════════════════════
+DIFFERENCES: NECESSARY vs. NECESSARY & SUFFICIENT
+═══════════════════════════════════════════════════════════════════════════════
+
+NECESSARY (SubClass Of):
+- "If X is a MargheritaPizza, then X has tomato and mozzarella"
+- ONE-WAY implication
+- Manual classification required
+- Primitive class (🔵 blue circle in Protégé)
+
+NECESSARY & SUFFICIENT (Equivalent To):
+- "X is a MargheritaPizza IF AND ONLY IF X has exactly tomato and mozzarella"
+- TWO-WAY implication
+- Automatic classification
+- Defined class (⚪ yellow circle in Protégé)
+
+═══════════════════════════════════════════════════════════════════════════════
+OPEN WORLD ASSUMPTION (OWA)
+═══════════════════════════════════════════════════════════════════════════════
+
+Key principle of OWL:
+- Absence of information ≠ false
+- Unknown ≠ false
+- Must explicitly state negative facts
+
+Example:
+- If not stated that MyPizza has mushrooms...
+- OWL does NOT assume it doesn't have mushrooms
+- It's simply unknown
+
+This is why CLOSURE is needed:
+- "hasTopping only (Tomato or Mozzarella)"
+- Closes the world for this specific property
+- Now we know it CANNOT have other toppings
+
+═══════════════════════════════════════════════════════════════════════════════
+PRACTICE EXERCISES
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Create a "SpicyPizza" class:
+   - Must have some SpicyTopping
+   - Create SpicyTopping subclass of PizzaTopping
+   - Create Pepperoni as SpicyTopping
+
+2. Create a "VegetarianPizza" class:
+   - Can only have VegetableTopping and CheeseTopping
+   - Use "only" restriction with union
+
+3. Create an individual that gets automatically classified:
+   - Create a pizza with only cheese toppings
+   - See if reasoner classifies it as QuattroFormaggi
+
+4. Test disjointness:
+   - Try to make an individual both Pizza and PizzaBase
+   - Run reasoner and see inconsistency
+
+═══════════════════════════════════════════════════════════════════════════════
+PROTÉGÉ TIPS
+═══════════════════════════════════════════════════════════════════════════════
+
+KEYBOARD SHORTCUTS:
+- Ctrl+N: New entity
+- Ctrl+D: Delete entity
+- Ctrl+R: Start reasoner
+- Ctrl+S: Save
+
+VIEW OPTIONS:
+- Class hierarchy: Tree view
+- Asserted vs Inferred: Toggle in View menu
+- DL Query tab: For querying classes
+
+UNDERSTANDING ICONS:
+- 🔵 Blue circle: Primitive class (necessary conditions only)
+- ⚪ Yellow circle: Defined class (necessary & sufficient)
+- 🔴 Red icon: Inconsistent
+- ⚠️ Warning icon: Issues detected
+
+USEFUL PANELS:
+- Description: Shows all axioms for selected entity
+- Class hierarchy: Browse classes
+- DL Query: Query reasoner
+- Individuals: View/create instances
+
+═══════════════════════════════════════════════════════════════════════════════
+COMMON MISTAKES
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Forgetting to run reasoner
+   - Always click "Start reasoner" after changes
+   - Synchronize reasoner regularly
+
+2. Using SubClass Of instead of Equivalent To
+   - SubClass Of → Necessary only (won't auto-classify)
+   - Equivalent To → Necessary & Sufficient (auto-classifies)
+
+3. Not using closure
+   - Without "only", pizzas can have unexpected toppings
+   - Always close with "only" for defined classes
+
+4. Confusing some and only
+   - some: At least one (existential ∃)
+   - only: Exclusively (universal ∀)
+   - Usually use BOTH together!
+
+5. Not making classes disjoint
+   - Allows individuals in multiple classes
+   - Misses inconsistency detection
+
+═══════════════════════════════════════════════════════════════════════════════
+LINKING TO PART 2 (FAMILY ONTOLOGY)
+═══════════════════════════════════════════════════════════════════════════════
+
+The concepts from Pizza Ontology apply directly to Family Ontology:
+
+Pizza Ontology → Family Ontology:
+- hasTopping some Tomato → isFatherOf some Person
+- Pizza and (hasTopping only Cheese) → Male and (isFatherOf some Person) = Father
+- Disjoint pizzas → Disjoint Male/Female
+- Automatic classification → Automatic Father/Mother classification
+
+═══════════════════════════════════════════════════════════════════════════════
+RESOURCES
+═══════════════════════════════════════════════════════════════════════════════
+
+Official Documentation:
+- Protégé: https://protege.stanford.edu/
+- OWL 2 Primer: https://www.w3.org/TR/owl2-primer/
+- Pellet Reasoner: https://github.com/stardog-union/pellet
+
+Tutorials:
+- Protégé Pizza Tutorial: Original training material
+- Manchester OWL Syntax: For writing restrictions
+- DL Query Tutorial: For querying
+
+═══════════════════════════════════════════════════════════════════════════════
+END OF PART 1 GUIDE
+═══════════════════════════════════════════════════════════════════════════════
+
+Remember: Part 1 is practice! The real assignment is Part 2 (Family Ontology).
+However, understanding these concepts thoroughly will make Part 2 much easier.

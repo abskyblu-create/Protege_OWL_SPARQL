@@ -1,0 +1,200 @@
+===========================================
+FAMILY ONTOLOGY - SPARQL QUERIES
+===========================================
+
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX : <http://www.owl-ontologies.com/unnamed.owl#>
+
+===========================================
+FIRST GROUP - BASIC QUERIES
+===========================================
+
+-------------------------------------------
+Query 1: How old is Peter?
+-------------------------------------------
+SELECT ?age
+WHERE {
+  :Peter :age ?age .
+}
+
+-------------------------------------------
+Query 2: Who are Sylvie's parents?
+-------------------------------------------
+SELECT ?parent
+WHERE {
+  :Sylvie :isChildOf ?parent .
+}
+
+-------------------------------------------
+Query 3: Women over 30?
+-------------------------------------------
+SELECT ?woman ?age
+WHERE {
+  ?woman rdf:type :Female .
+  ?woman :age ?age .
+  FILTER (?age > 30)
+}
+
+-------------------------------------------
+Query 4: All Persons?
+-------------------------------------------
+SELECT ?person
+WHERE {
+  ?person rdf:type :Person .
+}
+
+===========================================
+SECOND GROUP - CLASS INSTANCE QUERIES
+===========================================
+
+-------------------------------------------
+Query 5: List all instances of Son
+-------------------------------------------
+SELECT ?son
+WHERE {
+  ?son rdf:type :Son .
+}
+
+-------------------------------------------
+Query 6: List all instances of Daughter
+-------------------------------------------
+SELECT ?daughter
+WHERE {
+  ?daughter rdf:type :Daughter .
+}
+
+-------------------------------------------
+Query 7: List all instances of Parent
+-------------------------------------------
+SELECT ?parent
+WHERE {
+  ?parent rdf:type :Parent .
+}
+
+-------------------------------------------
+Query 8: List all instances of Father
+-------------------------------------------
+SELECT ?father
+WHERE {
+  ?father rdf:type :Father .
+}
+
+-------------------------------------------
+Query 9: List all instances of Mother
+-------------------------------------------
+SELECT ?mother
+WHERE {
+  ?mother rdf:type :Mother .
+}
+
+-------------------------------------------
+Query 10: List all instances of Grandmother
+-------------------------------------------
+SELECT ?grandmother
+WHERE {
+  ?grandmother rdf:type :Grandmother .
+}
+
+-------------------------------------------
+Query 11: List all instances of Grandfather
+-------------------------------------------
+SELECT ?grandfather
+WHERE {
+  ?grandfather rdf:type :Grandfather .
+}
+
+-------------------------------------------
+Query 12: List all instances of Brother
+-------------------------------------------
+SELECT ?brother
+WHERE {
+  ?brother rdf:type :Brother .
+}
+
+-------------------------------------------
+Query 13: List all instances of Sister
+-------------------------------------------
+SELECT ?sister
+WHERE {
+  ?sister rdf:type :Sister .
+}
+
+===========================================
+THIRD GROUP - COMPLEX QUERIES
+===========================================
+
+-------------------------------------------
+Query 14: Children of Peter (name, age)
+-------------------------------------------
+SELECT ?childName ?childAge
+WHERE {
+  :Peter :isParentOf ?child .
+  ?child :name ?childName .
+  ?child :age ?childAge .
+}
+
+-------------------------------------------
+Query 15: Persons whose father is over 40
+-------------------------------------------
+SELECT ?person ?personName ?father ?fatherAge
+WHERE {
+  ?person :isChildOf ?father .
+  ?father rdf:type :Male .
+  ?father :age ?fatherAge .
+  ?person :name ?personName .
+  FILTER (?fatherAge > 40)
+}
+
+-------------------------------------------
+Query 16: French citizens (show spouse if married)
+-------------------------------------------
+SELECT ?person ?personName ?spouse ?spouseName
+WHERE {
+  ?person :nationality "French"^^xsd:string .
+  ?person :name ?personName .
+  OPTIONAL {
+    ?person :isMarriedWith ?spouse .
+    ?spouse :name ?spouseName .
+  }
+}
+
+-------------------------------------------
+Query 17: Who is brother of someone?
+-------------------------------------------
+SELECT ?brother ?sibling
+WHERE {
+  ?brother :isBrotherOf ?sibling .
+}
+
+-------------------------------------------
+Query 18: Who is daughter of someone?
+-------------------------------------------
+SELECT ?daughter ?parent
+WHERE {
+  ?daughter :isDaughterOf ?parent .
+}
+
+-------------------------------------------
+Query 19: Who is uncle of someone?
+-------------------------------------------
+SELECT ?uncle ?nephew
+WHERE {
+  ?uncle rdf:type :Uncle .
+  ?uncle :isBrotherOf ?parent .
+  ?parent :isParentOf ?nephew .
+}
+
+-------------------------------------------
+Query 20: Who is married?
+-------------------------------------------
+SELECT ?person1 ?person2
+WHERE {
+  ?person1 :isMarriedWith ?person2 .
+}
+
+===========================================
+END OF QUERIES
+===========================================

@@ -1,0 +1,4 @@
+# Python dependencies for Family Ontology Lab - TP3
+# Install with: pip install -r requirements.txt
+
+rdflib>=6.0.0

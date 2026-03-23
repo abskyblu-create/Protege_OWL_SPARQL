@@ -1,0 +1,701 @@
+===========================================
+FAMILY ONTOLOGY - SPARQL QUERY RESULTS
+===========================================
+
+This file contains all queries from Part 3 along with their expected results
+after running the Pellet reasoner and materializing inferred axioms.
+
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX : <http://www.owl-ontologies.com/unnamed.owl#>
+
+===========================================
+FIRST GROUP - BASIC QUERIES
+===========================================
+
+-------------------------------------------
+Query 1: How old is Peter?
+-------------------------------------------
+QUERY:
+SELECT ?age
+WHERE {
+  :Peter :age ?age .
+}
+
+RESULTS:
+┌─────┐
+│ age │
+├─────┤
+│ 70  │
+└─────┘
+
+Total results: 1
+
+EXPLANATION:
+This query retrieves the value of the 'age' data property for the individual
+Peter. The result is directly asserted in the ontology.
+
+-------------------------------------------
+Query 2: Who are Sylvie's parents?
+-------------------------------------------
+QUERY:
+SELECT ?parent
+WHERE {
+  :Sylvie :isChildOf ?parent .
+}
+
+RESULTS:
+┌────────────────────────────────────────────────┐
+│ parent                                         │
+├────────────────────────────────────────────────┤
+│ http://www.owl-ontologies.com/unnamed.owl#Peter│
+│ http://www.owl-ontologies.com/unnamed.owl#Marie│
+└────────────────────────────────────────────────┘
+
+Total results: 2
+
+EXPLANATION:
+Sylvie's parents are retrieved through the isChildOf property. Since isChildOf
+is the inverse of isParentOf, the reasoner infers:
+- Sylvie isDaughterOf Peter → Sylvie isChildOf Peter (property hierarchy)
+- Sylvie isDaughterOf Marie → Sylvie isChildOf Marie (property hierarchy)
+
+-------------------------------------------
+Query 3: Women over 30?
+-------------------------------------------
+QUERY:
+SELECT ?woman ?age
+WHERE {
+  ?woman rdf:type :Female .
+  ?woman :age ?age .
+  FILTER (?age > 30)
+}
+
+RESULTS:
+┌──────────────────────────────────────────────┬─────┐
+│ woman                                        │ age │
+├──────────────────────────────────────────────┼─────┤
+│ http://www.owl-ontologies.com/unnamed.owl#Marie │ 69  │
+└──────────────────────────────────────────────┴─────┘
+
+Total results: 1
+
+EXPLANATION:
+This query filters all Female individuals by age > 30. Only Marie (age 69)
+satisfies this condition. Sylvie is 30 (not > 30), Alex is 25, Chloe is 18,
+and Claude is 5.
+
+-------------------------------------------
+Query 4: All Persons?
+-------------------------------------------
+QUERY:
+SELECT ?person
+WHERE {
+  ?person rdf:type :Person .
+}
+
+RESULTS (Asserted individuals only):
+┌───────────────────────────────────────────────┐
+│ person                                        │
+├───────────────────────────────────────────────┤
+│ http://www.owl-ontologies.com/unnamed.owl#Peter  │
+│ http://www.owl-ontologies.com/unnamed.owl#Marie  │
+│ http://www.owl-ontologies.com/unnamed.owl#Thomas │
+│ http://www.owl-ontologies.com/unnamed.owl#Paul   │
+│ http://www.owl-ontologies.com/unnamed.owl#John   │
+│ http://www.owl-ontologies.com/unnamed.owl#Sylvie │
+│ http://www.owl-ontologies.com/unnamed.owl#Chloe  │
+│ http://www.owl-ontologies.com/unnamed.owl#Alex   │
+│ http://www.owl-ontologies.com/unnamed.owl#Pedro  │
+│ http://www.owl-ontologies.com/unnamed.owl#Tom    │
+│ http://www.owl-ontologies.com/unnamed.owl#Michael│
+│ http://www.owl-ontologies.com/unnamed.owl#Claude │
+└───────────────────────────────────────────────┘
+
+Total results: 12
+
+EXPLANATION:
+All individuals are typed as either Male or Female, both of which are subclasses
+of Person. Therefore, all individuals are Persons.
+
+===========================================
+SECOND GROUP - CLASS INSTANCE QUERIES
+===========================================
+
+-------------------------------------------
+Query 5: List all instances of Son
+-------------------------------------------
+QUERY:
+SELECT ?son
+WHERE {
+  ?son rdf:type :Son .
+}
+
+RESULTS (After reasoning):
+┌────────────────────────────────────────────────┐
+│ son                                            │
+├────────────────────────────────────────────────┤
+│ http://www.owl-ontologies.com/unnamed.owl#Thomas │
+│ http://www.owl-ontologies.com/unnamed.owl#Paul   │
+│ http://www.owl-ontologies.com/unnamed.owl#Pedro  │
+│ http://www.owl-ontologies.com/unnamed.owl#Tom    │
+│ http://www.owl-ontologies.com/unnamed.owl#Michael│
+└────────────────────────────────────────────────┘
+
+Total results: 5
+
+INFERENCE EXPLANATION:
+Son ≡ Male ⊓ (isSonOf some Person)
+
+- Thomas: Male ✓, isSonOf Peter ✓ → Inferred as Son
+- Paul: Male ✓, isSonOf Peter ✓ → Inferred as Son
+- Pedro: Male ✓, isSonOf John ✓ → Inferred as Son
+- Tom: Male ✓, isSonOf Thomas and Alex ✓ → Inferred as Son
+- Michael: Male ✓, isSonOf Thomas and Alex ✓ → Inferred as Son
+
+-------------------------------------------
+Query 6: List all instances of Daughter
+-------------------------------------------
+QUERY:
+SELECT ?daughter
+WHERE {
+  ?daughter rdf:type :Daughter .
+}
+
+RESULTS (After reasoning):
+┌────────────────────────────────────────────────┐
+│ daughter                                       │
+├────────────────────────────────────────────────┤
+│ http://www.owl-ontologies.com/unnamed.owl#Sylvie│
+│ http://www.owl-ontologies.com/unnamed.owl#Chloe │
+│ http://www.owl-ontologies.com/unnamed.owl#Claude│
+└────────────────────────────────────────────────┘
+
+Total results: 3
+
+INFERENCE EXPLANATION:
+Daughter ≡ Female ⊓ (isDaughterOf some Person)
+
+- Sylvie: Female ✓, isDaughterOf Peter and Marie ✓ → Inferred as Daughter
+- Chloe: Female ✓, isDaughterOf Peter and Marie ✓ → Inferred as Daughter
+- Claude: Female ✓, isDaughterOf Sylvie ✓ → Inferred as Daughter
+
+-------------------------------------------
+Query 7: List all instances of Parent
+-------------------------------------------
+QUERY:
+SELECT ?parent
+WHERE {
+  ?parent rdf:type :Parent .
+}
+
+RESULTS (After reasoning):
+┌────────────────────────────────────────────────┐
+│ parent                                         │
+├────────────────────────────────────────────────┤
+│ http://www.owl-ontologies.com/unnamed.owl#Peter │
+│ http://www.owl-ontologies.com/unnamed.owl#Marie │
+│ http://www.owl-ontologies.com/unnamed.owl#Thomas│
+│ http://www.owl-ontologies.com/unnamed.owl#John  │
+│ http://www.owl-ontologies.com/unnamed.owl#Sylvie│
+│ http://www.owl-ontologies.com/unnamed.owl#Alex  │
+└────────────────────────────────────────────────┘
+
+Total results: 6
+
+INFERENCE EXPLANATION:
+Individuals inferred as Parent through property hierarchy:
+- isFatherOf ⊑ isParentOf
+- isMotherOf ⊑ isParentOf
+
+Anyone who is Father or Mother is automatically a Parent.
+
+-------------------------------------------
+Query 8: List all instances of Father
+-------------------------------------------
+QUERY:
+SELECT ?father
+WHERE {
+  ?father rdf:type :Father .
+}
+
+RESULTS (After reasoning):
+┌────────────────────────────────────────────────┐
+│ father                                         │
+├────────────────────────────────────────────────┤
+│ http://www.owl-ontologies.com/unnamed.owl#Peter │
+│ http://www.owl-ontologies.com/unnamed.owl#Thomas│
+│ http://www.owl-ontologies.com/unnamed.owl#John  │
+└────────────────────────────────────────────────┘
+
+Total results: 3
+
+INFERENCE EXPLANATION:
+Father ≡ Male ⊓ (isFatherOf some Person)
+
+- Peter: Male ✓, isFatherOf Thomas, Paul, Sylvie, Chloe ✓ → Inferred as Father
+- Thomas: Male ✓, isFatherOf Tom, Michael ✓ → Inferred as Father
+- John: Male ✓, isFatherOf Pedro ✓ → Inferred as Father
+
+-------------------------------------------
+Query 9: List all instances of Mother
+-------------------------------------------
+QUERY:
+SELECT ?mother
+WHERE {
+  ?mother rdf:type :Mother .
+}
+
+RESULTS (After reasoning):
+┌────────────────────────────────────────────────┐
+│ mother                                         │
+├────────────────────────────────────────────────┤
+│ http://www.owl-ontologies.com/unnamed.owl#Marie │
+│ http://www.owl-ontologies.com/unnamed.owl#Sylvie│
+│ http://www.owl-ontologies.com/unnamed.owl#Alex  │
+└────────────────────────────────────────────────┘
+
+Total results: 3
+
+INFERENCE EXPLANATION:
+Mother ≡ Female ⊓ (isMotherOf some Person)
+
+- Marie: Female ✓, isMotherOf Thomas, Paul, Sylvie, Chloe ✓ → Inferred as Mother
+- Sylvie: Female ✓, isMotherOf Claude ✓ → Inferred as Mother
+- Alex: Female ✓, isMotherOf Tom, Michael ✓ → Inferred as Mother
+
+-------------------------------------------
+Query 10: List all instances of Grandmother
+-------------------------------------------
+QUERY:
+SELECT ?grandmother
+WHERE {
+  ?grandmother rdf:type :Grandmother .
+}
+
+RESULTS (After reasoning):
+┌────────────────────────────────────────────────┐
+│ grandmother                                    │
+├────────────────────────────────────────────────┤
+│ http://www.owl-ontologies.com/unnamed.owl#Marie│
+└────────────────────────────────────────────────┘
+
+Total results: 1
+
+INFERENCE EXPLANATION:
+Grandmother ≡ Female ⊓ (isMotherOf some (isParentOf some Person))
+
+Marie is inferred as Grandmother because:
+1. Marie is Female ✓
+2. Marie isMotherOf Thomas
+3. Thomas isParentOf Tom and Michael ✓
+   (Thomas isFatherOf Tom/Michael, and isFatherOf ⊑ isParentOf)
+
+Therefore: Marie isMotherOf Thomas AND Thomas isParentOf Person
+→ Marie satisfies: isMotherOf some (isParentOf some Person)
+→ Marie is Grandmother ✓
+
+Why not Sylvie?
+- Sylvie isMotherOf Claude
+- But Claude is NOT a parent
+- So Sylvie doesn't satisfy "isMotherOf some (isParentOf some Person)"
+
+-------------------------------------------
+Query 11: List all instances of Grandfather
+-------------------------------------------
+QUERY:
+SELECT ?grandfather
+WHERE {
+  ?grandfather rdf:type :Grandfather .
+}
+
+RESULTS (After reasoning):
+┌────────────────────────────────────────────────┐
+│ grandfather                                    │
+├────────────────────────────────────────────────┤
+│ http://www.owl-ontologies.com/unnamed.owl#Peter│
+└────────────────────────────────────────────────┘
+
+Total results: 1
+
+INFERENCE EXPLANATION:
+Grandfather ≡ Male ⊓ (isFatherOf some (isParentOf some Person))
+
+Peter is inferred as Grandfather because:
+1. Peter is Male ✓
+2. Peter isFatherOf Thomas
+3. Thomas isFatherOf Tom and Michael ✓
+4. isFatherOf ⊑ isParentOf
+
+Therefore: Peter isFatherOf Thomas AND Thomas isParentOf Person
+→ Peter satisfies: isFatherOf some (isParentOf some Person)
+→ Peter is Grandfather ✓
+
+Also works through:
+- Peter isFatherOf Sylvie, and Sylvie isMotherOf Claude (isParentOf Claude)
+
+Why not John?
+- John isFatherOf Pedro
+- But Pedro is NOT a parent
+- So John doesn't satisfy the nested restriction
+
+-------------------------------------------
+Query 12: List all instances of Brother
+-------------------------------------------
+QUERY:
+SELECT ?brother
+WHERE {
+  ?brother rdf:type :Brother .
+}
+
+RESULTS (After reasoning):
+┌────────┐
+│ brother│
+├────────┤
+│ (empty)│
+└────────┘
+
+Total results: 0
+
+EXPLANATION:
+Brother ≡ Male ⊓ (isBrotherOf some Person)
+
+NO instances are inferred because:
+- OWL cannot automatically infer isBrotherOf relationships
+- No explicit isBrotherOf assertions in the ontology
+- OWL does NOT have a built-in rule: "If X and Y share a parent → X isSiblingOf Y"
+
+Even though Thomas, Paul share parent Peter:
+- There is NO isBrotherOf relationship asserted
+- The reasoner cannot deduce this from common parents
+- This requires SWRL rules or manual assertions
+
+REQUIRED FOR INFERENCE:
+To get Brother instances, we would need to manually assert:
+- Thomas isBrotherOf Paul
+- Thomas isBrotherOf Sylvie (if cross-gender siblings allowed)
+- Paul isBrotherOf Thomas
+- etc.
+
+Or add SWRL rule:
+Person(?x) ∧ Person(?y) ∧ Male(?x) ∧ isChildOf(?x, ?p) ∧ isChildOf(?y, ?p) 
+∧ differentFrom(?x, ?y) → isBrotherOf(?x, ?y)
+
+-------------------------------------------
+Query 13: List all instances of Sister
+-------------------------------------------
+QUERY:
+SELECT ?sister
+WHERE {
+  ?sister rdf:type :Sister .
+}
+
+RESULTS (After reasoning):
+┌────────┐
+│ sister │
+├────────┤
+│ (empty)│
+└────────┘
+
+Total results: 0
+
+EXPLANATION:
+Sister ≡ Female ⊓ (isSisterOf some Person)
+
+NO instances are inferred for the SAME reason as Brother:
+- No explicit isSisterOf relationships asserted
+- OWL cannot infer sibling relationships from shared parents
+- Open World Assumption prevents this inference
+
+Even though Sylvie and Chloe share parents Peter and Marie:
+- There is NO isSisterOf relationship asserted
+- The reasoner cannot deduce this
+
+REQUIRED FOR INFERENCE:
+Manual assertions needed:
+- Sylvie isSisterOf Chloe
+- Sylvie isSisterOf Thomas
+- Sylvie isSisterOf Paul
+- Chloe isSisterOf Sylvie
+- etc.
+
+Or SWRL rule for female siblings.
+
+===========================================
+THIRD GROUP - COMPLEX QUERIES
+===========================================
+
+-------------------------------------------
+Query 14: Children of Peter (name, age)
+-------------------------------------------
+QUERY:
+SELECT ?childName ?childAge
+WHERE {
+  :Peter :isParentOf ?child .
+  ?child :name ?childName .
+  ?child :age ?childAge .
+}
+
+RESULTS:
+┌───────────┬──────────┐
+│ childName │ childAge │
+├───────────┼──────────┤
+│ "Thomas"  │ 40       │
+│ "Paul"    │ 38       │
+│ "Sylvie"  │ 30       │
+│ "Chloe"   │ 18       │
+└───────────┴──────────┘
+
+Total results: 4
+
+EXPLANATION:
+This query finds all children of Peter through the isParentOf property.
+The reasoner infers isParentOf from isFatherOf:
+- Peter isFatherOf Thomas → Peter isParentOf Thomas (property hierarchy)
+- Similarly for Paul, Sylvie, Chloe
+
+-------------------------------------------
+Query 15: Persons whose father is over 40
+-------------------------------------------
+QUERY:
+SELECT ?person ?personName ?father ?fatherAge
+WHERE {
+  ?person :isChildOf ?father .
+  ?father rdf:type :Male .
+  ?father :age ?fatherAge .
+  ?person :name ?personName .
+  FILTER (?fatherAge > 40)
+}
+
+RESULTS:
+┌─────────┬─────────────┬─────────┬───────────┐
+│ person  │ personName  │ father  │ fatherAge │
+├─────────┼─────────────┼─────────┼───────────┤
+│ :Thomas │ "Thomas"    │ :Peter  │ 70        │
+│ :Paul   │ "Paul"      │ :Peter  │ 70        │
+│ :Sylvie │ "Sylvie"    │ :Peter  │ 70        │
+│ :Chloe  │ "Chloe"     │ :Peter  │ 70        │
+│ :Pedro  │ "Pedro"     │ :John   │ 45        │
+└─────────┴─────────────┴─────────┴───────────┘
+
+Total results: 5
+
+EXPLANATION:
+Filters children whose male parent (father) is over 40:
+- Peter (70) > 40: His children Thomas, Paul, Sylvie, Chloe match
+- John (45) > 40: His child Pedro matches
+- Thomas (40) is NOT > 40: His children Tom, Michael don't match
+
+-------------------------------------------
+Query 16: French citizens (show spouse if married)
+-------------------------------------------
+QUERY:
+SELECT ?person ?personName ?spouse ?spouseName
+WHERE {
+  ?person :nationality "French"^^xsd:string .
+  ?person :name ?personName .
+  OPTIONAL {
+    ?person :isMarriedWith ?spouse .
+    ?spouse :name ?spouseName .
+  }
+}
+
+RESULTS:
+┌─────────┬─────────────┬─────────┬─────────────┐
+│ person  │ personName  │ spouse  │ spouseName  │
+├─────────┼─────────────┼─────────┼─────────────┤
+│ :Peter  │ "Peter"     │ :Marie  │ "Marie"     │
+│ :Marie  │ "Marie"     │ :Peter  │ "Peter"     │
+└─────────┴─────────────┴─────────┴─────────────┘
+
+Total results: 2
+
+EXPLANATION:
+Only Peter and Marie have nationality "French".
+OPTIONAL clause retrieves spouse if married:
+- Peter isMarriedWith Marie (asserted)
+- Marie isMarriedWith Peter (inferred via Symmetric property)
+
+NOTE: The Symmetric property characteristic automatically infers:
+If Peter isMarriedWith Marie → Marie isMarriedWith Peter
+
+-------------------------------------------
+Query 17: Who is brother of someone?
+-------------------------------------------
+QUERY:
+SELECT ?brother ?sibling
+WHERE {
+  ?brother :isBrotherOf ?sibling .
+}
+
+RESULTS:
+┌─────────┬─────────┐
+│ brother │ sibling │
+├─────────┼─────────┤
+│ (empty) │ (empty) │
+└─────────┴─────────┘
+
+Total results: 0
+
+EXPLANATION:
+No isBrotherOf relationships exist in the ontology (neither asserted nor inferred).
+As explained in Query 12, OWL cannot infer sibling relationships from shared parents.
+
+-------------------------------------------
+Query 18: Who is daughter of someone?
+-------------------------------------------
+QUERY:
+SELECT ?daughter ?parent
+WHERE {
+  ?daughter :isDaughterOf ?parent .
+}
+
+RESULTS:
+┌──────────┬─────────┐
+│ daughter │ parent  │
+├──────────┼─────────┤
+│ :Sylvie  │ :Peter  │
+│ :Sylvie  │ :Marie  │
+│ :Chloe   │ :Peter  │
+│ :Chloe   │ :Marie  │
+│ :Claude  │ :Sylvie │
+└──────────┴─────────┘
+
+Total results: 5
+
+EXPLANATION:
+This retrieves all asserted isDaughterOf relationships:
+- Sylvie isDaughterOf Peter (asserted)
+- Sylvie isDaughterOf Marie (asserted)
+- Chloe isDaughterOf Peter (asserted)
+- Chloe isDaughterOf Marie (asserted)
+- Claude isDaughterOf Sylvie (asserted)
+
+-------------------------------------------
+Query 19: Who is uncle of someone?
+-------------------------------------------
+QUERY:
+SELECT ?uncle ?nephew
+WHERE {
+  ?uncle rdf:type :Uncle .
+  ?uncle :isBrotherOf ?parent .
+  ?parent :isParentOf ?nephew .
+}
+
+RESULTS:
+┌───────┬────────┐
+│ uncle │ nephew │
+├───────┼────────┤
+│ (empty)│(empty) │
+└───────┴────────┘
+
+Total results: 0
+
+EXPLANATION:
+Uncle ≡ Male ⊓ (isBrotherOf some (isParentOf some Person))
+
+NO instances are inferred because:
+1. No isBrotherOf relationships exist (not asserted)
+2. Even though Thomas and Paul are brothers of Sylvie (who is a parent),
+   the reasoner cannot infer isBrotherOf from shared parents
+3. The Uncle restriction requires isBrotherOf relationship, which is missing
+
+WHAT WOULD BE NEEDED:
+If we manually asserted:
+- Thomas isBrotherOf Sylvie
+- Paul isBrotherOf Sylvie
+
+Then the reasoner could infer:
+- Thomas: Male ✓, isBrotherOf Sylvie ✓, Sylvie isParentOf Claude ✓
+  → Thomas is Uncle ✓
+- Paul: Male ✓, isBrotherOf Sylvie ✓, Sylvie isParentOf Claude ✓
+  → Paul is Uncle ✓
+
+-------------------------------------------
+Query 20: Who is married?
+-------------------------------------------
+QUERY:
+SELECT ?person1 ?person2
+WHERE {
+  ?person1 :isMarriedWith ?person2 .
+}
+
+RESULTS:
+┌──────────┬──────────┐
+│ person1  │ person2  │
+├──────────┼──────────┤
+│ :Peter   │ :Marie   │
+│ :Marie   │ :Peter   │
+│ :Thomas  │ :Alex    │
+│ :Alex    │ :Thomas  │
+│ :Sylvie  │ :John    │
+│ :John    │ :Sylvie  │
+└──────────┴──────────┘
+
+Total results: 6
+
+EXPLANATION:
+Three marriages exist:
+1. Peter ↔ Marie
+2. Thomas ↔ Alex
+3. Sylvie ↔ John
+
+Each marriage appears TWICE because isMarriedWith is Symmetric:
+- Asserted: Peter isMarriedWith Marie
+- Inferred: Marie isMarriedWith Peter
+
+- Asserted: Thomas isMarriedWith Alex
+- Inferred: Alex isMarriedWith Thomas
+
+- Asserted: Sylvie isMarriedWith John
+- Inferred: John isMarriedWith Sylvie
+
+===========================================
+SUMMARY OF INFERENCE STATISTICS
+===========================================
+
+CLASS INSTANCES AFTER REASONING:
+
+✓ Person: 12 individuals (all)
+✓ Male: 7 (Peter, Thomas, Paul, John, Pedro, Tom, Michael)
+✓ Female: 5 (Marie, Sylvie, Chloe, Alex, Claude)
+✓ Father: 3 (Peter, Thomas, John)
+✓ Mother: 3 (Marie, Sylvie, Alex)
+✓ Son: 5 (Thomas, Paul, Pedro, Tom, Michael)
+✓ Daughter: 3 (Sylvie, Chloe, Claude)
+✓ Parent: 6 (all Fathers and Mothers)
+✓ Grandfather: 1 (Peter)
+✓ Grandmother: 1 (Marie)
+✓ Grandparent: 2 (Peter, Marie) - after adding equivalence definition
+✗ Brother: 0 (requires isBrotherOf assertions or SWRL)
+✗ Sister: 0 (requires isSisterOf assertions or SWRL)
+✗ Uncle: 0 (requires isBrotherOf assertions or SWRL)
+
+===========================================
+KEY OBSERVATIONS
+===========================================
+
+1. SUCCESSFUL INFERENCES:
+   - All gender-based classes work (Father, Mother, Son, Daughter)
+   - Grandparent classes inferred through nested restrictions
+   - Property hierarchies work (isFatherOf → isParentOf)
+   - Inverse properties work (isChildOf ↔ isParentOf)
+   - Symmetric properties work (isMarriedWith)
+
+2. FAILED INFERENCES:
+   - Brother, Sister, Uncle: 0 instances
+   - Reason: Missing isBrotherOf/isSisterOf relationships
+   - OWL cannot infer siblings from shared parents
+   - Requires SWRL rules or manual assertions
+
+3. PROPERTY CHARACTERISTICS DEMONSTRATED:
+   - Symmetric: isMarriedWith (bidirectional inference)
+   - Transitive: isSiblingOf (would work if relationships existed)
+   - Inverse: isChildOf ↔ isParentOf
+   - Functional: name, age, nationality (single values only)
+
+===========================================
+END OF QUERY RESULTS
+===========================================

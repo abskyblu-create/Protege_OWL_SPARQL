@@ -1,0 +1,365 @@
+═══════════════════════════════════════════════════════════════════════════════
+                    ✅ PRE-SUBMISSION CHECKLIST  
+                    Family Ontology Lab - TP3
+═══════════════════════════════════════════════════════════════════════════════
+
+Use this checklist to verify EVERYTHING is complete before submission.
+
+═══════════════════════════════════════════════════════════════════════════════
+PART 2: FAMILY ONTOLOGY (family_lab.owl)
+═══════════════════════════════════════════════════════════════════════════════
+
+CLASS DEFINITIONS - Equivalence Axioms:
+□ Father ≡ Male ⊓ (isFatherOf some Person)
+□ Mother ≡ Female ⊓ (isMotherOf some Person)
+□ Son ≡ Male ⊓ (isSonOf some Person)
+□ Daughter ≡ Female ⊓ (isDaughterOf some Person)
+□ Brother ≡ Male ⊓ (isBrotherOf some Person)
+□ Sister ≡ Female ⊓ (isSisterOf some Person)
+□ Grandfather ≡ Male ⊓ (isFatherOf some (isParentOf some Person))
+□ Grandmother ≡ Female ⊓ (isMotherOf some (isParentOf some Person))
+□ Uncle ≡ Male ⊓ (isBrotherOf some (isParentOf some Person))
+□ ⚠️ Grandparent ≡ Person ⊓ (isParentOf some (isParentOf some Person)) [OFTEN FORGOTTEN!]
+
+DISJOINT CLASSES:
+□ Male ⊥ Female
+□ Father ⊥ Mother
+□ Son ⊥ Daughter
+□ Grandfather ⊥ Grandmother
+
+OBJECT PROPERTIES - Hierarchy:
+□ isFatherOf ⊑ isParentOf
+□ isMotherOf ⊑ isParentOf
+□ isSonOf ⊑ isChildOf
+□ isDaughterOf ⊑ isChildOf
+□ isBrotherOf ⊑ isSiblingOf
+□ isSisterOf ⊑ isSiblingOf
+
+OBJECT PROPERTIES - Characteristics:
+□ isMarriedWith: Symmetric
+□ isSiblingOf: Symmetric AND Transitive
+□ isChildOf ⟷ isParentOf: Inverse properties
+
+DATA PROPERTIES - Functional:
+□ name: Domain=Person, Range=xsd:string, Functional
+□ age: Domain=Person, Range=xsd:int, Functional
+□ nationality: Domain=Person, Range=xsd:string, Functional
+
+INDIVIDUALS - Males (7):
+□ Peter (70, French, married Marie, father of 4)
+□ Thomas (40, son of Peter, married Alex, father of 2)
+□ Paul (38, son of Peter)
+□ John (45, Italian, married Sylvie, father of Pedro)
+□ Pedro (10, son of John)
+□ Tom (10, son of Thomas and Alex)
+□ Michael (5, son of Thomas and Alex)
+
+INDIVIDUALS - Females (5):
+□ Marie (69, French, married Peter, mother of 4)
+□ Sylvie (30, daughter of Peter and Marie, married John, mother of Claude)
+□ Chloe (18, daughter of Peter and Marie)
+□ Alex (25, married Thomas, mother of Tom and Michael)
+□ Claude (5, daughter of Sylvie)
+
+RELATIONSHIPS CHECK:
+□ Peter isFatherOf: Thomas, Paul, Sylvie, Chloe
+□ Marie isMotherOf: Thomas, Paul, Sylvie, Chloe
+□ Thomas isFatherOf: Tom, Michael
+□ Alex isMotherOf: Tom, Michael
+□ John isFatherOf: Pedro
+□ Sylvie isMotherOf: Claude
+□ Marriages: Peter↔Marie, Thomas↔Alex, Sylvie↔John
+
+═══════════════════════════════════════════════════════════════════════════════
+PROTÉGÉ VERIFICATION
+═══════════════════════════════════════════════════════════════════════════════
+
+BEFORE SUBMITTING, OPEN PROTÉGÉ AND VERIFY:
+
+CLASSES TAB:
+□ All classes show as "defined" (yellow circle ⚪) not "primitive" (blue circle 🔵)
+□ Exception: Person, Male, Female, Child, Parent, Sibling can be primitive
+
+REASONER:
+□ Start Pellet reasoner
+□ No inconsistencies found (green checkmark)
+□ "Reasoner is consistent" message appears
+□ Synchronize reasoner
+
+INFERRED INSTANCES - View each class:
+□ Father: Peter, Thomas, John (3 instances)
+□ Mother: Marie, Sylvie, Alex (3 instances)
+□ Son: Thomas, Paul, Pedro, Tom, Michael (5 instances)
+□ Daughter: Sylvie, Chloe, Claude (3 instances)
+□ Grandfather: Peter (1 instance)
+□ Grandmother: Marie (1 instance)
+□ Grandparent: Peter, Marie (2 instances) ⚠️ CHECK THIS!
+□ Brother: NONE (0 instances) ✓ THIS IS CORRECT
+□ Sister: NONE (0 instances) ✓ THIS IS CORRECT
+□ Uncle: NONE (0 instances) ✓ THIS IS CORRECT
+
+INDIVIDUAL - Peter:
+□ Types (inferred): Person, Male, Father, Grandfather, Grandparent
+□ Object property assertions: isFatherOf (4), isMarriedWith (1)
+□ Data properties: name="Peter", age=70, nationality="French"
+
+═══════════════════════════════════════════════════════════════════════════════
+PART 3: SPARQL QUERIES
+═══════════════════════════════════════════════════════════════════════════════
+
+FILES:
+□ SPARQL_Queries.txt exists with all 20 queries
+□ SPARQL_Query_Results.txt exists with queries AND results
+
+SNAPSPARQL USAGE:
+□ Used SnapSPARQL plugin (not default SPARQL)
+□ Installed SnapSPARQL in Protégé
+□ Tested queries in SnapSPARQL
+
+QUERY GROUPS:
+Basic Queries (4):
+□ Query 1: Peter's age
+□ Query 2: Sylvie's parents
+□ Query 3: Women over 30
+□ Query 4: All persons
+
+Class Instance Queries (9):
+□ Query 5: Son instances
+□ Query 6: Daughter instances
+□ Query 7: Parent instances
+□ Query 8: Father instances
+□ Query 9: Mother instances
+□ Query 10: Grandmother instances
+□ Query 11: Grandfather instances
+□ Query 12: Brother instances (EMPTY - explained)
+□ Query 13: Sister instances (EMPTY - explained)
+
+Complex Queries (7):
+□ Query 14: Children of Peter with name and age
+□ Query 15: Persons whose father > 40
+□ Query 16: French citizens with OPTIONAL spouse ⚠️ Uses OPTIONAL!
+□ Query 17: Who is brother of someone
+□ Query 18: Who is daughter of someone
+□ Query 19: Who is uncle of someone (EMPTY - explained)
+□ Query 20: Who is married (shows symmetric property)
+
+RESULTS VERIFICATION:
+□ All queries have expected results documented
+□ Empty results (Queries 12, 13, 17, 19) are EXPLAINED
+□ Query 16 demonstrates OPTIONAL clause
+
+═══════════════════════════════════════════════════════════════════════════════
+PART 4: PYTHON SCRIPT
+═══════════════════════════════════════════════════════════════════════════════
+
+FILE:
+□ family_sparql_queries.py exists
+
+FUNCTIONALITY:
+□ Imports rdflib
+□ Loads family_lab.owl
+□ Defines all 20 queries
+□ Executes each query
+□ Prints formatted results
+□ Error handling included
+
+TESTING:
+□ Run script: python family_sparql_queries.py
+□ Script executes without errors
+□ All queries run (some may return empty results - that's OK)
+□ Output is readable and formatted
+
+DEPENDENCIES:
+□ requirements.txt exists
+□ Lists: rdflib>=6.0.0
+□ Can install with: pip install -r requirements.txt
+
+═══════════════════════════════════════════════════════════════════════════════
+REPORT (Lab_Report.txt)
+═══════════════════════════════════════════════════════════════════════════════
+
+STRUCTURE:
+□ Introduction
+□ Part 1 overview (Pizza ontology - training)
+□ Part 2 - Family ontology detailed explanation
+□ Part 3 - SPARQL queries analysis
+□ Part 4 - Python implementation
+□ Observations and analysis
+□ Conclusion
+
+CRITICAL CONTENT - Must Include:
+□ ⚠️ DETAILED explanation of HOW Peter becomes Grandfather (step-by-step)
+□ ⚠️ DETAILED explanation of HOW Marie becomes Grandmother (step-by-step)
+□ ⚠️ DETAILED explanation of HOW Thomas becomes Father (step-by-step)
+□ ⚠️ Explanation of WHY Brother is NOT inferred
+□ ⚠️ Explanation of WHY Sister is NOT inferred
+□ ⚠️ Explanation of WHY Uncle is NOT inferred (NOT just "same as Brother/Sister")
+□ Comparison: Why Grandfather works but Uncle doesn't
+□ Discussion of Open World Assumption
+□ Discussion of OWL limitations
+□ SWRL solutions mentioned
+
+INFERENCE EXPLANATIONS - Check these sections exist:
+□ Section explaining nested restrictions (Grandfather, Grandmother)
+□ Section explaining property hierarchy (isFatherOf → isParentOf)
+□ Section explaining inverse properties (isChildOf ↔ isParentOf)
+□ Section explaining symmetric properties (isMarriedWith)
+□ Section explaining why value comparison doesn't work in OWL
+
+═══════════════════════════════════════════════════════════════════════════════
+ADDITIONAL FILES
+═══════════════════════════════════════════════════════════════════════════════
+
+RECOMMENDED:
+□ README.md - Usage guide
+□ Part1_Pizza_Ontology_Guide.txt - Part 1 reference
+□ requirements.txt - Python dependencies
+
+OPTIONAL:
+□ Screenshots folder with key screens from Protégé
+□ Exported inferred axioms file
+□ PDF version of report (Lab_Report.pdf)
+
+═══════════════════════════════════════════════════════════════════════════════
+FINAL CHECKS BEFORE SUBMISSION
+═══════════════════════════════════════════════════════════════════════════════
+
+ONTOLOGY:
+□ Open family_lab.owl in Protégé - no errors
+□ Start Pellet - consistent
+□ Synchronize reasoner - all inferences appear
+□ Check: 0 Brothers, 0 Sisters, 0 Uncles ✓ (This is CORRECT)
+□ Check: Grandparent class has 2 instances (Peter, Marie)
+
+QUERIES:
+□ Open SnapSPARQL tab
+□ Test Query 1 - returns 70
+□ Test Query 8 - returns 3 Fathers
+□ Test Query 11 - returns 1 Grandfather
+□ Test Query 12 - returns 0 Brothers ✓
+□ Test Query 16 - uses OPTIONAL, returns French citizens with spouses
+
+PYTHON:
+□ cd to TP3 directory
+□ pip install -r requirements.txt
+□ python family_sparql_queries.py
+□ Script runs without errors
+□ All 20 queries execute
+
+REPORT:
+□ Open Lab_Report.txt
+□ Search for "HOW INFERENCE WORKS" - found multiple times
+□ Search for "Uncle" - detailed explanation exists
+□ Search for "Open World Assumption" - explained
+□ Search for "SWRL" - solutions mentioned
+□ No spelling errors or broken formatting
+
+SUBMISSION PACKAGE:
+□ Create a folder: TP3_YourName
+□ Copy these files:
+  □ family_lab.owl
+  □ SPARQL_Queries.txt
+  □ SPARQL_Query_Results.txt
+  □ family_sparql_queries.py
+  □ Lab_Report.txt
+  □ README.md (optional but recommended)
+  □ requirements.txt
+  □ Screenshots (if created)
+□ Zip the folder
+□ Name: TP3_YourName.zip
+
+═══════════════════════════════════════════════════════════════════════════════
+COMMON MISTAKES TO AVOID
+═══════════════════════════════════════════════════════════════════════════════
+
+❌ MISTAKE 1: Forgot Grandparent equivalence definition
+   ✅ FIX: Grandparent ≡ Person ⊓ (isParentOf some (isParentOf some Person))
+
+❌ MISTAKE 2: Only provided queries, not results
+   ✅ FIX: SPARQL_Query_Results.txt with both queries and results
+
+❌ MISTAKE 3: Only explained Brother/Sister, forgot Uncle
+   ✅ FIX: Dedicated Uncle explanation in report Section 6.1
+
+❌ MISTAKE 4: Didn't explain HOW inferences work, just listed them
+   ✅ FIX: Step-by-step reasoning for each inferred class
+
+❌ MISTAKE 5: Used default SPARQL instead of SnapSPARQL
+   ✅ FIX: Install and use SnapSPARQL plugin
+
+❌ MISTAKE 6: Query 16 doesn't use OPTIONAL
+   ✅ FIX: Add OPTIONAL clause for spouse
+
+❌ MISTAKE 7: Thought 0 instances for Brother/Sister/Uncle is wrong
+   ✅ FIX: This is CORRECT - explained in detail in report
+
+❌ MISTAKE 8: Used SubClassOf instead of EquivalentTo for defined classes
+   ✅ FIX: All 9 key classes use EquivalentTo (necessary & sufficient)
+
+❌ MISTAKE 9: Forgot to set isSiblingOf as Transitive
+   ✅ FIX: Mark as both Symmetric AND Transitive
+
+❌ MISTAKE 10: Didn't test the ontology in Protégé before submitting
+   ✅ FIX: Go through entire PROTÉGÉ VERIFICATION section above
+
+═══════════════════════════════════════════════════════════════════════════════
+GRADING CRITERIA (What Professors Look For)
+═══════════════════════════════════════════════════════════════════════════════
+
+TECHNICAL CORRECTNESS (40%):
+□ All class definitions correct (EquivalentTo, not just SubClassOf)
+□ All property characteristics set
+□ All disjoint classes defined
+□ All individuals created with complete data
+□ Ontology is consistent (no errors)
+
+REASONING DEMONSTRATION (30%):
+□ Pellet reasoner works
+□ Correct inferences obtained
+□ Understanding of WHY certain inferences fail
+□ Explanation of OWL limitations
+
+SPARQL QUERIES (20%):
+□ All 20 queries provided
+□ Queries are correct and execute
+□ Results documented
+□ Uses SnapSPARQL
+□ OPTIONAL clause demonstrated
+
+REPORT QUALITY (10%):
+□ Clear explanations
+□ Shows understanding of concepts
+□ Professional presentation
+□ Complete documentation
+
+═══════════════════════════════════════════════════════════════════════════════
+FINAL CONFIDENCE CHECK
+═══════════════════════════════════════════════════════════════════════════════
+
+Answer these honestly:
+
+□ Can you explain WHY Peter is inferred as Grandfather? (Not just that he is)
+□ Can you explain WHY Uncle has 0 instances? (Not just that it's empty)
+□ Do you understand the difference between Necessary and Necessary & Sufficient?
+□ Do you understand Open World Assumption vs Closed World?
+□ Can you explain what SWRL is and why it's needed for sibling inference?
+□ Have you tested EVERY query in SnapSPARQL?
+□ Have you run the Python script successfully?
+□ Is your report at least 10 pages of detailed content?
+
+If you answered YES to all above:
+✅ YOU ARE READY TO SUBMIT!
+
+If you answered NO to any:
+⚠️ Review the relevant section in Lab_Report.txt
+⚠️ Re-read the corresponding PDF instructions
+⚠️ Test in Protégé to verify understanding
+
+═══════════════════════════════════════════════════════════════════════════════
+GOOD LUCK! 🎓
+═══════════════════════════════════════════════════════════════════════════════
+
+Remember: The goal isn't just to get it working, but to UNDERSTAND WHY it works
+(or why it doesn't work, in the case of Brother/Sister/Uncle).
+
+Your explanations of OWL limitations are just as important as the working code.
